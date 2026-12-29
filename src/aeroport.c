@@ -111,6 +111,12 @@ static int aeroport_valide(aeroport a)
         strcmp(a.type, "International") != 0)
         return 0;
 
+    if (memchr(a.statut, '\0', sizeof(a.statut)) == NULL)
+        return 0;
+
+    if (a.statut[0] == '\0')
+        return 1;
+
     if (strcmp(a.statut, "Ouvert") == 0 ||
         strcmp(a.statut, "Fermé") == 0 ||
         strcmp(a.statut, "En travaux") == 0)
@@ -350,9 +356,20 @@ static int enregistrer_aeroport(char *fichier, int id,
 
     FILE *f;
     FILE *sortie;
+    aeroport normalise;
 
-    if (nouveau != NULL && aeroport_valide(*nouveau) == 0)
-        return 0;
+    if (nouveau != NULL)
+    {
+        normalise = *nouveau;
+
+        if (normalise.statut[0] == '\0')
+            strcpy(normalise.statut, "Ouvert");
+
+        if (aeroport_valide(normalise) == 0)
+            return 0;
+
+        nouveau = &normalise;
+    }
 
     longueur = snprintf(temporaire, sizeof(temporaire),
                         "%s.tmp", fichier);
@@ -369,7 +386,8 @@ static int enregistrer_aeroport(char *fichier, int id,
             return 0;
     }
 
-    sortie = fopen(temporaire, "w");
+    remove(temporaire);
+    sortie = fopen(temporaire, "wx");
 
     if (sortie == NULL)
     {

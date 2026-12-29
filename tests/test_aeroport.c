@@ -28,6 +28,11 @@ int main(void)
     assert(strcmp(a.statut, "Ouvert") == 0);
     assert(chercher_code((char *)fichier, "are").id == 21);
 
+    a = (aeroport){25, 5, "NBE", "Enfidha-Hammamet", "Enfidha",
+                   "Tunisie", "International"};
+    assert(ajouter_aeroport((char *)fichier, a));
+    assert(strcmp(chercher_aeroport((char *)fichier, 25).statut, "Ouvert") == 0);
+
     a.id = 24;
     a.capacite = 10;
     strcpy(a.code, "tun");
@@ -44,6 +49,7 @@ int main(void)
     fputs("stale temporary data", f);
     assert(fclose(f) == 0);
     assert(ajouter_aeroport((char *)fichier, a));
+    assert(fopen("aeroports.txt.tmp", "r") == NULL);
 
     liste = gtk_list_store_new(8, G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,
                                G_TYPE_STRING, G_TYPE_STRING, G_TYPE_STRING,
@@ -55,7 +61,7 @@ int main(void)
     assert(strcmp(valeur, "CDG") == 0);
     g_free(valeur);
 
-    assert(filtrer_aeroports((char *)fichier, liste, "", NULL, NULL) == 4);
+    assert(filtrer_aeroports((char *)fichier, liste, "", NULL, NULL) == 5);
     assert(gtk_tree_model_iter_nth_child(GTK_TREE_MODEL(liste), &ligne, NULL, 0));
     for (i = 0; i < 8; i++)
     {
@@ -67,5 +73,6 @@ int main(void)
     g_object_unref(liste);
     assert(supprimer_aeroport((char *)fichier, 24));
     assert(chercher_code((char *)fichier, "ORY").id == -1);
+    assert(chercher_aeroport((char *)fichier, 25).id == 25);
     return 0;
 }

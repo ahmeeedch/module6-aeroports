@@ -32,7 +32,7 @@ typedef struct
     char ville[30];
     char pays[30];
     char type[14];             /* National ou International */
-    char statut[14];           /* Ouvert, Fermé ou En travaux */
+    char statut[16];           /* Ouvert, Fermé, En travaux ; vide = Ouvert */
 } aeroport;
 
 typedef struct
