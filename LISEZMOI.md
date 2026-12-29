@@ -6,6 +6,7 @@ Un seul `aeroport.c`, un seul `aeroport.h`, un `main.c`. Les fonctions sur `aero
 
 ```sh
 make -f Makefile.simple          # ou : chmod +x autogen.sh && ./autogen.sh && make
+make -f Makefile.simple test-aeroport  # tests de régression CRUD et lecture
 ./src/carthage                   # TOUJOURS depuis ce dossier (les .txt y sont)
 ```
 

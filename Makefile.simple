@@ -24,4 +24,13 @@ src/%.o: src/%.c src/*.h
 clean:
 	rm -f src/*.o src/carthage
 
-.PHONY: clean
+.PHONY: clean test-aeroport
+
+test-aeroport: $(filter-out src/main.o,$(OBJ))
+	@set -eu; dossier=$$(mktemp -d); \
+	trap 'rm -rf "$$dossier"' EXIT; \
+	$(CC) $(CFLAGS) -Dmain=carthage_app_main -c src/main.c -o "$$dossier/main.o"; \
+	$(CC) $(CFLAGS) -Isrc tests/test_aeroport.c \
+		$(filter-out src/main.o,$(OBJ)) "$$dossier/main.o" $(LIBS) \
+		-o "$$dossier/test-aeroport"; \
+	(cd "$$dossier" && ./test-aeroport)
